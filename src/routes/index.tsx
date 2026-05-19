@@ -17,17 +17,16 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({ component: App });
 
 const formSchema = z.object({
 	input: z
-		.number({ error: "Must be a positive odd integer" })
-		.int("Must be a positive odd integer")
-		.positive("Must be a positive odd integer")
-		.refine((n) => n % 2 !== 0, { message: "Must be a positive odd integer" }),
+		.number({ error: "INVALID OUTPUT" })
+		.int("INVALID OUTPUT")
+		.positive("INVALID OUTPUT")
+		.refine((n) => n % 2 !== 0, { message: "INVALID OUTPUT" }),
 });
 
 function getCollatzSequence(n: number): number[] {
@@ -56,6 +55,9 @@ function App(): JSX.Element {
 		onSubmit: ({ value }) => {
 			setSequence(getCollatzSequence(value.input));
 		},
+		onSubmitInvalid: () => {
+			setSequence(null);
+		},
 	});
 
 	function handleClear(): void {
@@ -70,7 +72,12 @@ function App(): JSX.Element {
 					<CardHeader>
 						<CardTitle>Collatz Sequence</CardTitle>
 						<CardDescription>
-							Enter a positive odd integer to compute its sequence.
+							If the previous term is odd, use <strong>3x + 1</strong>, where{" "}
+							<strong>x</strong> is the value of the previous term.
+							<br />
+							<br />
+							If the previous term is even, <strong>divide it by 2</strong>.
+							<br />
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -90,21 +97,23 @@ function App(): JSX.Element {
 										return (
 											<Field data-invalid={isInvalid}>
 												<FieldLabel htmlFor={field.name}>
-													Initial value
+													Input the initial value
 												</FieldLabel>
 												<Input
 													id={field.name}
 													name={field.name}
-													type="number"
+													inputMode="numeric"
 													value={field.state.value ?? ""}
 													onBlur={field.handleBlur}
 													onChange={(e) => {
 														const raw = e.target.value;
-														field.handleChange(
-															raw === ""
-																? ("" as unknown as number)
-																: Number(raw),
-														);
+														if (raw === "") {
+															field.handleChange("" as unknown as number);
+														} else if (/^\d+$/.test(raw)) {
+															field.handleChange(Number(raw));
+														} else {
+															field.handleChange(raw as unknown as number);
+														}
 													}}
 													aria-invalid={isInvalid}
 													placeholder="e.g. 27"
@@ -140,7 +149,9 @@ function App(): JSX.Element {
 					<Card>
 						<CardHeader className="pb-3">
 							<div className="flex items-center justify-between">
-								<CardTitle className="text-base">Result</CardTitle>
+								<CardTitle className="text-base">
+									The Collatz sequence are:
+								</CardTitle>
 							</div>
 						</CardHeader>
 						<CardContent>
